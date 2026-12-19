@@ -963,7 +963,7 @@ function finishGame(victory=false,fromMenu=false){
  const summary=fromMenu?`${timeLine}尚未開始本次冒險。下次開始時會產生全新的隨機關卡。`:`${timeLine}關卡：${currentTheme?currentTheme.name:'尚未開始'}<br>已完成任務：${completed}／${total}<br>累積經驗值：${xp}　｜　資源點：${coins}<br>照護品質：${care}%<br>${victory?`恭喜你完成本次冒險！累計完成 ${Math.max(0,levelNumber)} 個關卡，成為毛孩守護者！`:'你可以重新挑戰本關，或開始全新的隨機關卡。'}`;
  overlayContent(victory?'🏆':'🌿',headline,victory?'你已完成收容所改善任務。':'感謝你參與這次收容所冒險。',summary,'<button id="playAgain">再玩隨機關卡</button><button class="secondary" id="backMenu">返回主頁面</button><button class="secondary" data-exit-game>退出遊戲</button>', '遊玩時間已停止並記錄；重新開始時會重新計時。');
  document.getElementById('playAgain').onclick=startGame;document.getElementById('backMenu').onclick=function(){window.__backToHome();};
- if(victory&&window.__showFinalGif)window.__showFinalGif();
+ if(!fromMenu&&window.__playClearVideo&&window.__showFinalGif){window.__playClearVideo(function(){window.__showFinalGif();});}else if(victory&&window.__showFinalGif){window.__showFinalGif();}
  renderNavigation();log(fromMenu?'玩家在開始前結束遊戲。':`冒險結束：完成 ${completed}/${total} 項任務。遊玩時間 ${formatPlayTime(elapsed)}。`);
 }
 // 尋路：以格狀地圖 BFS 計算最短路徑，讓方向提示與地圖路線保持一致。
@@ -1869,7 +1869,7 @@ function playVideo(src,caption,skipLabel,mutedAutoplay,done,showSkip){
 }
 window.__playOpeningVideo=function(auto,done){playVideo(OPENING_SRC,'🎬 毛孩守護者 RPG｜開場影片','跳過開場 ▶',!!auto&&!window.__mediaSoundOn,done||null);};
 window.__playIntroVideo=function(auto,done){playVideo(INTRO_SRC,'🎞 毛孩守護者 RPG｜介紹影片','跳過介紹 ▶',!!auto&&!window.__mediaSoundOn,done||null,true);};
-window.__playClearVideo=function(){playVideo(CLEAR_SRC,'🏅 本關完成！','跳過 ▶',false,null);};
+window.__playClearVideo=function(done){playVideo(CLEAR_SRC,'🏅 本關完成！','跳過 ▶',false,done||null);};
 window.__showFinalGif=function(){
   onDone=null;pauseBg();btnSkip.style.display='none';ov.classList.remove('has-skip');
   cap.textContent='🏆 恭喜破關！';
